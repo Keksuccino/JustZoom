@@ -3,11 +3,10 @@ package de.keksuccino.justzoom.mixin.mixins.common.client;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -22,8 +21,8 @@ public abstract class MixinEditBox extends AbstractWidget {
     }
 
     /** @reason EditBox exposes AbstractWidget's alpha but does not apply it to its border. Honor that API so the options preview can fade every input consistently. */
-    @WrapOperation(method = "extractWidgetRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private void wrap_blitSprite_in_extractWidgetRenderState_JustZoom(GuiGraphicsExtractor instance, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> original) {
+    @WrapOperation(method = "extractWidgetRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    private void wrap_blitSprite_in_extractWidgetRenderState_JustZoom(GuiGraphicsExtractor instance, GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> original) {
         if (this.alpha >= 1.0F) {
             original.call(instance, pipeline, sprite, x, y, width, height);
             return;
@@ -51,9 +50,9 @@ public abstract class MixinEditBox extends AbstractWidget {
             return;
         }
         if (invertText) {
-            instance.fill(RenderPipelines.GUI_INVERT, x0, y0, x1, y1, ARGB.white(this.alpha));
+            instance.fill(GuiPipeline.INVERT, x0, y0, x1, y1, ARGB.white(this.alpha));
         }
-        instance.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x0, y0, x1, y1, ARGB.multiplyAlpha(0xFF0000FF, this.alpha));
+        instance.fill(GuiPipeline.TEXT_HIGHLIGHT, x0, y0, x1, y1, ARGB.multiplyAlpha(0xFF0000FF, this.alpha));
     }
 
 }

@@ -201,9 +201,9 @@ public class OptionsScreen extends ConfigScreen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
         this.updateZoomPreviewState();
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -212,13 +212,13 @@ public class OptionsScreen extends ConfigScreen {
     }
 
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
         this.updateZoomPreviewState();
         if (this.zoomPreviewActive) {
             this.minecraft.gui.hud.extractDeferredSubtitles();
             return;
         }
-        super.extractBackground(graphics, mouseX, mouseY, a);
+        super.extractBackground(graphics);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -25,7 +26,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -126,7 +126,7 @@ public abstract class ConfigScreen extends Screen {
 
         MenuTabBar.Builder tabBuilder = MenuTabBar.builder(this.tabManager, this.width);
         for (OptionsTab tab : tabs) {
-            tabBuilder.addTab(Objects.requireNonNull(tab));
+            tabBuilder.addTab(tab.getTabTitle(), tab);
         }
         this.tabNavigationBar = tabBuilder.build();
         this.addRenderableWidget(this.tabNavigationBar);
@@ -424,10 +424,10 @@ public abstract class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (this.shouldRenderFooterSeparator()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - this.layout.getFooterHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
+            graphics.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - this.layout.getFooterHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
         }
     }
 
@@ -437,7 +437,7 @@ public abstract class ConfigScreen extends Screen {
 
     @Override
     protected void extractMenuBackground(@NotNull GuiGraphicsExtractor graphics) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
+        graphics.blit(GuiPipeline.TEXTURED, TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
         this.extractMenuBackground(graphics, 0, this.layout.getHeaderHeight(), this.width, this.height);
     }
 
@@ -621,7 +621,7 @@ public abstract class ConfigScreen extends Screen {
             this.title = title;
             this.optionsLayout = LinearLayout.vertical().spacing(OPTION_ROW_ADVANCE - BUTTON_HEIGHT);
             this.optionsLayout.defaultCellSetting().alignHorizontallyCenter();
-            this.scrollableLayout = new ScrollableLayout(ConfigScreen.this.minecraft, this.optionsLayout, BUTTON_HEIGHT, ScrollableLayout.ReserveStrategy.BOTH);
+            this.scrollableLayout = new ScrollableLayout(ConfigScreen.this.minecraft, this.optionsLayout, BUTTON_HEIGHT);
             this.scrollableLayout.setScrollbarSpacing(2);
         }
 
@@ -633,7 +633,8 @@ public abstract class ConfigScreen extends Screen {
             this.optionsLayout.addChild(child, settings);
         }
 
-        @Override
+        /** The label of this tab's button in the tab bar. */
+        @NotNull
         public Component getTabTitle() {
             return this.title;
         }

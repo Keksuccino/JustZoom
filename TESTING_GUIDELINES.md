@@ -45,7 +45,11 @@ JAVA_HOME=$(/usr/libexec/java_home -v 25) JUSTZOOM_TEST_STOP_AT_TITLE=true sh of
 
 - `util/window/OffscreenTestClient` reads the environment variables. The mode only works in a development environment.
 - `MixinRenderSystem` makes SDL run the game as macOS background app, so it gets no Dock icon and can't get activated.
-- `MixinWindow` creates the game window with the `SDL_WINDOW_HIDDEN` flag, and keeps it windowed, because SDL shows fullscreen windows.
+- Minecraft creates its window hidden and shows it in `Window#show()` once the game is set up. `MixinWindow` skips the `SDL_ShowWindow`
+  call there, and keeps the window windowed, because SDL shows fullscreen windows.
+- On NeoForge, `MixinEarlyWindowHandoff` (neoforge module) keeps the game window hidden too. NeoForge shows it earlier, in
+  `EarlyWindowHandoff#completeWindowHandoff`, after the early loading window handed over to Minecraft (also when there is no early loading window).
+  `Window#show()` still runs on NeoForge afterwards, so both hooks are needed.
 - `MixinMinecraft` runs the title screen stop of `JUSTZOOM_TEST_STOP_AT_TITLE` at the end of every client tick.
 - `MixinInputConstants` skips the game's mouse grab and release. SDL would move the real cursor even for the hidden window,
   for example when a test enters or leaves a world.
@@ -54,12 +58,18 @@ JAVA_HOME=$(/usr/libexec/java_home -v 25) JUSTZOOM_TEST_STOP_AT_TITLE=true sh of
 
 - The game still renders into its render targets, so screenshots (`Screenshot.grab()`, `Screenshot.takeScreenshot()`) work as usual.
 - The hidden window gets no input from the OS. Simulate input through the game's real input handlers instead, for example
-  `KeyboardHandler#keyPress` with the key of the `KeyMapping` you want to trigger.
+  `KeyboardHandler#keyPress` with the key of the `KeyMapping` you want to trigger, or
+  `MouseHandler#onButton(handle, new MouseButtonInfo(button, 0), 1 or 0)` with SDL button numbers (1 is left, 3 is right).
+  Mouse positions are window coordinates (GUI coordinates times `Window#getScreenWidth()` divided by `#getGuiScaledWidth()`).
+- The first `MouseHandler#onMove` after the mouse got grabbed (for example after joining a world) only sets the start position,
+  so send one move without movement before a move that should turn the player.
 - Mouse moves only reach the game while `Minecraft#isWindowActive()` is true (`MouseHandler#onMove` and `#handleAccumulatedMovement`
   check it). It reads `Window#isFocused()`, which starts as `true` and only changes through focus events of the window, so simulated
   moves work as they are. If a test sees them ignored, check `isWindowActive()` first. Mouse buttons and scrolling (which adjusts the
   zoom factor) don't depend on it.
 - The game still keeps track of the mouse being grabbed or released, only the real cursor stays untouched.
   Never call window or cursor functions of SDL from test code (showing, raising or focusing the window, moving the cursor).
+- The sound engine notifies its `SoundEventListener`s (`SoundManager#addListener`) before it checks the volume, so tests can record
+  which sounds played while the test client is muted.
 - There is no window to close, so test code has to call `Minecraft#stop()` when it's done, or use `JUSTZOOM_TEST_STOP_AT_TITLE` for
   startup checks. If a run hangs, stop its Gradle process.

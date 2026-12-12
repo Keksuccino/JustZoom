@@ -12,12 +12,12 @@ base {
 
 dependencies {
     // Development-only compatibility coverage; these mods are not bundled with Just Zoom.
-    runtimeOnly "maven.modrinth:AANobbMI:bAZQdGpg" // Sodium
-    runtimeOnly "maven.modrinth:PtjYWJkn:te2y9qZn" // Sodium Extra
-    runtimeOnly "maven.modrinth:gvQqBUqZ:xS0Q8LSi" // Lithium
-    runtimeOnly "maven.modrinth:YL57xq9U:bAdKrpw8" // Iris
-    runtimeOnly "maven.modrinth:5ZwdcRci:3MP9UR23" // ImmediatelyFast
-    runtimeOnly "maven.modrinth:NNAgCjsB:F4loCvYt" // Entity Culling
+    runtimeOnly "maven.modrinth:AANobbMI:Q5eO2uNw" // Sodium
+    runtimeOnly "maven.modrinth:PtjYWJkn:ay38rG5p" // Sodium Extra
+    runtimeOnly "maven.modrinth:gvQqBUqZ:TeGISspc" // Lithium
+    runtimeOnly "maven.modrinth:YL57xq9U:ZPKMScvh" // Iris
+    runtimeOnly "maven.modrinth:5ZwdcRci:VMPIPJjH" // ImmediatelyFast
+    runtimeOnly "maven.modrinth:NNAgCjsB:kPeEL9g4" // Entity Culling
 
 
     minecraft "com.mojang:minecraft:${minecraft_version}"

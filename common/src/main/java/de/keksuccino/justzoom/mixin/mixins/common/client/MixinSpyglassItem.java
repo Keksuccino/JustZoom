@@ -12,13 +12,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(SpyglassItem.class)
 public class MixinSpyglassItem {
 
-    @WrapWithCondition(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
-    private boolean wrap_playUseSound_JustZoom(Player instance, SoundEvent sound, float volume, float pitch) {
+    @WrapWithCondition(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;playSound(Lnet/minecraft/sounds/SoundEvent;)V"))
+    private boolean wrap_playUseSound_JustZoom(Player instance, SoundEvent sound) {
         return SpyglassSoundHandler.shouldPlaySpyglassSounds(instance);
     }
 
-    @WrapWithCondition(method = "stopUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"))
-    private boolean wrap_playStopUsingSound_JustZoom(LivingEntity instance, SoundEvent sound, float volume, float pitch) {
+    @WrapWithCondition(method = "stopUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;playSound(Lnet/minecraft/sounds/SoundEvent;)V"))
+    private boolean wrap_playStopUsingSound_JustZoom(LivingEntity instance, SoundEvent sound) {
         return SpyglassSoundHandler.shouldPlaySpyglassSounds(instance);
     }
 

@@ -1,8 +1,8 @@
 package de.keksuccino.justzoom.mixin.mixins.common.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
@@ -15,11 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class MixinWidgetOpacityTargetTest {
 
-    private static final String BLIT_SPRITE_TARGET = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V";
+    private static final String BLIT_SPRITE_TARGET = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V";
 
     @Test
     void opacityMixinsTargetTheExistingFourCoordinateBlitSpriteOverload() {
-        assertDoesNotThrow(() -> GuiGraphicsExtractor.class.getDeclaredMethod("blitSprite", RenderPipeline.class, Identifier.class, int.class, int.class, int.class, int.class));
+        assertDoesNotThrow(() -> GuiGraphicsExtractor.class.getDeclaredMethod("blitSprite", GuiPipeline.class, Identifier.class, int.class, int.class, int.class, int.class));
         assertWrapTarget(MixinEditBox.class, "wrap_blitSprite_in_extractWidgetRenderState_JustZoom");
         assertWrapTarget(MixinMenuTabButton.class, "wrap_blitSprite_in_extractWidgetRenderState_JustZoom");
     }
